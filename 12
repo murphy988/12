@@ -1,0 +1,33 @@
+#!/bin/bash
+
+# Check for exactly one argument
+if [ $# -ne 1 ]; then
+  echo "Usage: $0 <directory>"
+  exit 1
+fi
+
+dir=$1
+
+# Check if the directory exists
+if [ ! -d "$dir" ]; then
+  echo "Error: Directory '$dir' not found."
+  exit 1
+fi
+
+echo "Scanning directory: $dir"
+echo "Files larger than 500 bytes modified in July:"
+echo "------------------------------------------------"
+
+# List files with details, filter by July and size > 500 bytes, then sort by size descending
+find "$dir" -type f -size +500c -printf "%TY-%Tm-%Td %TT %s %p\n" | \
+  awk '$0 ~ /-07-/ {print $3, $2}' | \
+  sort -nr | \
+  tee temp_list
+
+# Count matching files
+count=$(wc -l < temp_list)
+echo "------------------------------------------------"
+echo "Total files found: $count"
+
+# Clean up
+rm -f temp_list
